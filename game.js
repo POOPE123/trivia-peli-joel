@@ -27,7 +27,12 @@ const BOARD_SIZE = 18;
 const boardElement = document.querySelector("#board")
 const rollButtonElement = document.querySelector("#roll-button")
 const diceBoxElement = document.querySelector("#dice-box")
+
 var playerQuestionText = document.querySelector("#question-text");
+var questionCategoryElement = document.querySelector("#question-category");
+var questionAnswersElement = document.querySelector("#question-answers");
+var feedbackElement = document.querySelector("#feedback");
+var questionPanelElement = document.querySelector("#question-panel");
 
 rollButtonElement.addEventListener("click", RollDice);
 CreateBoard();
@@ -76,6 +81,7 @@ function CreateBoard() {
 }
 
 async function RollDice() {
+    rollButtonElement.disabled = true;
     var diceResult = Math.floor(Math.random() * 6 + 1);
 
     diceBoxElement.textContent = diceResult;
@@ -136,5 +142,36 @@ async function getQuestion(targetCategory) {
 }
 
 function ShowQuestion(questionData) {
+    questionPanelElement.removeAttribute("hidden");
     playerQuestionText.innerHTML = questionData.question;
+    questionCategoryElement.innerHTML = questionData.category;
+    questionAnswersElement.innerHTML = "";
+    feedbackElement.innerHTML = "";
+     
+    questionData.answers.forEach((answer, index) => {
+        var answerButton = document.createElement("button");
+        answerButton.classList = "answerButton";
+        answerButton.innerHTML = answer;
+        answerButton.addEventListener("click", function() {CheckAnswer(index, questionData)});
+        questionAnswersElement.append(answerButton);
+    });
+}
+
+function CheckAnswer(selectedIndex, questionData) {
+    var answerButtons = document.querySelectorAll(".answerButton");
+    answerButtons.forEach((button) => {
+        button.disabled = true;
+        button.classList.add("wrong");
+    });
+    answerButtons[questionData.correctAnswer].classList.remove("wrong");
+    answerButtons[questionData.correctAnswer].classList.add("correct");
+    if (selectedIndex == questionData.correctAnswer) {
+        feedbackElement.innerHTML = "Vastasit oikein!";
+        gameState.player.collectedCategories.add(questionData.category);
+    }
+    else {
+        feedbackElement.innerHTML = "Vastasit väärin!";
+    }
+    feedbackElement.innerHTML = feedbackElement.innerHTML + " " + questionData.explanation;
+    rollButtonElement.disabled = false;
 }
